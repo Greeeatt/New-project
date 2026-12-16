@@ -45,7 +45,7 @@ jobs:
             export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           fi
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          yes | sdkmanager --licenses >/dev/null
+          yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Install Gradle 8.9
         shell: bash
