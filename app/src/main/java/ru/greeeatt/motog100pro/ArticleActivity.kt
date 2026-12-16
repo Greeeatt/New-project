@@ -148,6 +148,15 @@ class ArticleActivity : Activity() {
         }
         gap(body, 18)
         addText(body, "Материал хранится локально. Источники открываются только по нажатию.", 10f, mutedColor)
+        root.addView(actionButton(if (ArticlePicker.isFavorite(this, article.id)) "★ Убрать из избранного" else "☆ Добавить в избранное") {
+            val nowFavorite = ArticlePicker.toggleFavorite(this, article.id)
+            Toast.makeText(
+                this,
+                if (nowFavorite) "Добавлено в избранное." else "Удалено из избранного.",
+                Toast.LENGTH_SHORT
+            ).show()
+            recreate()
+        })
         root.addView(actionButton("Открыть следующую случайную статью") {
             val next = ArticlePicker.next(this)
             startActivity(Intent(this, ArticleActivity::class.java).putExtra(EXTRA_ID, next.id))

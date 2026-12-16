@@ -14,6 +14,7 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -116,7 +117,7 @@ class MainActivity : Activity() {
         content.addView(search, LinearLayout.LayoutParams(-1, dp(48)))
         content.addView(space(12))
         content.addView(label("КАТЕГОРИИ", 11f, accentColor, true))
-        val categoryScroll = ScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val categoryScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; isHorizontalFadingEdgeEnabled = true }
         val categoryRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val categories = listOf(
             "Все", "Идентификация XT2527-3", "ADB и Package Manager", "Fastboot и прошивки",
