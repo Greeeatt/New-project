@@ -21,14 +21,38 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+      - name: Locate and prepare Android SDK
+        shell: bash
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            if [ -d /usr/local/lib/android/sdk ]; then
+              echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+              echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_PATH"
+              export ANDROID_HOME=/usr/local/lib/android/sdk
+            else
+              export ANDROID_HOME="$HOME/android-sdk"
+              echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+            fi
+          fi
+          if ! command -v sdkmanager >/dev/null 2>&1; then
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/android-cli.zip
+            mkdir -p /tmp/android-cli
+            unzip -q /tmp/android-cli.zip -d /tmp/android-cli
+            mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
+            cp -R /tmp/android-cli/cmdline-tools/. "$ANDROID_HOME/cmdline-tools/latest/"
+            echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+            export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          fi
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Gradle 8.9
+        shell: bash
+        run: |
+          curl -fsSL "https://services.gradle.org/distributions/gradle-8.9-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d "$HOME"
+          echo "$HOME/gradle-8.9/bin" >> "$GITHUB_PATH"
       - name: Validate offline article catalog
         run: python3 scripts/validate_catalog.py
       - name: Assemble signed release APK
