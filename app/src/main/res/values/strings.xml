@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Moto G100 Pro Technical Reference</string>
+    <string name="notification_title">Технический кружок активен</string>
+    <string name="notification_text">Нажмите плавающий значок, чтобы открыть следующую статью.</string>
+</resources>
